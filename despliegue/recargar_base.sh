@@ -56,7 +56,7 @@ echo "Ejecutando MantenimientoIndustrial.sql (tarda unos segundos)..."
 mkdir -p despliegue/logs
 BITACORA="despliegue/logs/carga_$(date +%Y%m%d_%H%M%S).txt"
 sql -i /tmp/MantenimientoIndustrial.sql > "$BITACORA" 2>&1 || true
-docker compose exec -T bd rm -f /tmp/MantenimientoIndustrial.sql
+docker compose exec -T -u root bd rm -f /tmp/MantenimientoIndustrial.sql || true
 
 # Los logins se crean solo la primera vez; aquí se igualan con el .env por si ya existían.
 sql -Q "ALTER LOGIN app_web WITH PASSWORD = '$APP_WEB_PASSWORD';
