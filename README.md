@@ -105,6 +105,14 @@ así que las que aparecen en este repositorio no sirven para entrar a la página
 - **Página:** `python pruebas_web.py` (66 pruebas) y `python casos_aceptacion.py` (3 casos de aceptación).
 - Detalle en [docs/PLAN_DE_PRUEBAS.md](docs/PLAN_DE_PRUEBAS.md) y [docs/CASOS_DE_ACEPTACION.md](docs/CASOS_DE_ACEPTACION.md).
 
+## Diagramas
+
+Hechos en draw.io; están todos en [docs/diagramas](docs/diagramas).
+
+| Arquitectura | Modelo entidad-relación |
+|---|---|
+| ![Arquitectura](docs/diagramas/fig01_arquitectura.png) | ![Modelo E-R](docs/diagramas/fig02_modelo_er.jpg) |
+
 ## Capturas
 
 | Reportes | Triggers |
