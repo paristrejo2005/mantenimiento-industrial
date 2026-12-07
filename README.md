@@ -11,6 +11,8 @@ solo llama a los procedimientos.
 - **Página publicada:** http://TU-IP-ELASTICA (servidor en AWS EC2, ver [despliegue](docs/DESPLIEGUE_AWS.md))
 - **Alumnos:** _Paris Uriel Trejo Márquez, Ocampo Ramírez Ian_ · **Profesor:** _Miguel Ángel Aguilar Cruz_ · Diciembre 2026
 
+- **Documentación completa:** [Doc_Sistema_Mantenimiento_Industrial.pdf](docs/Doc_Sistema_Mantenimiento_Industrial.pdf)
+
 ![Menú del administrador](docs/capturas/03_menu_administrador.png)
 
 ## Tecnologías
