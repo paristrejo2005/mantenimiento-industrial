@@ -49,6 +49,7 @@ sed -e "s|AppWeb#Mtto2025_Cambiar!|$APP_WEB_PASSWORD|" \
     -e "s|EvalBD#Mtto2025|$PROFESOR_PASSWORD|" \
     -e "s|Mtto_MasterKey#2025_Cambiar!|$MASTER_KEY_PASSWORD|" \
     sql/MantenimientoIndustrial.sql > "$TEMPORAL"
+    chmod 644 "$TEMPORAL"
 docker cp "$TEMPORAL" mtto_bd:/tmp/MantenimientoIndustrial.sql
 rm -f "$TEMPORAL"
 
