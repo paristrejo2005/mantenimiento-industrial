@@ -1,0 +1,31 @@
+{% extends "pagina.html" %}
+{% set color = "verde" %}
+{% block titulo %}Triggers{% endblock %}
+{% block subtitulo %}Lo último que guardó cada trigger de auditoría{% endblock %}
+{% set operacion = {'INSERT': ('Nuevo', 'verde'), 'UPDATE': ('Cambio', 'ambar'), 'DELETE': ('Borrado', 'rojo')} %}
+
+{% block contenido %}
+<div class="triggers tres">
+  {% for c in columnas %}
+  <section class="columna color-{{ c.color }}">
+    <div class="columna-titulo">
+      <h2>{{ c.titulo }}</h2>
+      <code>{{ c.origen }}</code>
+    </div>
+    {% for r in c.registros %}
+    <div class="movimiento">
+      <div class="arriba">
+        <span class="etiqueta {{ operacion.get(r.Operacion, (r.Operacion, 'gris'))[1] }}">{{ operacion.get(r.Operacion, (r.Operacion, 'gris'))[0] }}</span>
+        <span class="cuando">{{ r.Fecha|fecha }}</span>
+      </div>
+      <div><strong>{{ r.Registro }}</strong></div>
+      <div>{{ r.Cambio }}</div>
+      <div class="quien">por {{ r.Usuario }}</div>
+    </div>
+    {% else %}
+    <div class="vacio chico">Todavía no ha guardado nada.</div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

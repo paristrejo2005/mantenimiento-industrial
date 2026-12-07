@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Menú{% endblock %}
+{% block cuerpo %}
+<div class="menu">
+  <div class="menu-contenido">
+    <div class="menu-usuario">
+      <span class="quien"><i class="ti ti-user-circle"></i> {{ usuario.Nombre }}{% if usuario.Nombre|lower != ROLES[usuario.Rol]|lower %} · {{ ROLES[usuario.Rol] }}{% endif %}{% if usuario.Rol == TEC %} · ID {{ usuario.Usuario }}{% endif %}</span>
+      <a class="boton secundario" href="{{ url_for('logout') }}"><i class="ti ti-logout"></i> Cerrar sesión</a>
+    </div>
+
+    <div class="menu-titulo">
+      <h1>Sistema de Mantenimiento Industrial</h1>
+      <p>Hola, {{ usuario.Nombre }}. Elige qué quieres hacer.</p>
+    </div>
+
+    {% include "_avisos.html" %}
+
+    <div class="mosaicos">
+      {% for m in mosaicos %}
+      <a class="mosaico color-{{ m.color }}" href="{{ m.url }}">
+        <i class="ti ti-{{ m.icono }}"></i>
+        <h2>{{ m.titulo }}</h2>
+        <p>{{ m.texto }}</p>
+        {% if m.cuenta %}<span class="cuenta">{{ m.cuenta }}</span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="pie-menu"><div><span>Sistema activo</span> | Mantenimiento de la planta</div></div>
+  </div>
+</div>
+{% endblock %}

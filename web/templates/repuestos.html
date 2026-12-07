@@ -1,0 +1,61 @@
+{% extends "pagina.html" %}
+{% set color = "cian" %}
+{% block titulo %}Repuestos{% endblock %}
+{% block subtitulo %}Piezas en almacén y cuántas hay de cada una{% endblock %}
+{% block botones %}
+  {% if usuario.Rol == ADMIN %}<a class="boton-blanco" href="#nuevo"><i class="ti ti-plus"></i> Nuevo repuesto</a>{% endif %}
+{% endblock %}
+
+{% block contenido %}
+{% if usuario.Rol == ADMIN %}
+<div class="tarjeta formulario-oculto" id="nuevo">
+  <h2>Nuevo repuesto</h2>
+  <form method="post" class="fila">
+    <input type="hidden" name="accion" value="nuevo">
+    <div class="campo"><label for="sku">Clave</label>
+      <input type="text" id="sku" name="sku" maxlength="30" required placeholder="Ejemplo: ROD-6205"></div>
+    <div class="campo"><label for="descripcion">Descripción</label>
+      <input type="text" id="descripcion" name="descripcion" maxlength="120" required placeholder="Ejemplo: Rodamiento 6205"></div>
+    <div class="campo angosto"><label for="existencia">Cuántas hay</label>
+      <input type="number" id="existencia" name="existencia" min="0" value="0" required class="cantidad"></div>
+    <button class="boton">Guardar</button>
+    <a class="boton secundario angosto" href="#">Cancelar</a>
+  </form>
+</div>
+{% endif %}
+
+<div class="cuadricula tres">
+  <div class="numero color-cian"><span>Repuestos registrados</span><strong>{{ repuestos|length }}</strong></div>
+  <div class="numero color-azul"><span>Piezas en total</span><strong>{{ repuestos|sum(attribute='Existencia') }}</strong></div>
+  <div class="numero color-rojo"><span>Por acabarse ({{ stock_bajo }} o menos)</span><strong>{{ repuestos|selectattr('Bajo')|list|length }}</strong></div>
+</div>
+
+<div class="tarjeta">
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead><tr><th>Clave</th><th>Descripción</th><th class="num">Hay</th><th></th>
+        {% if usuario.Rol in (ADMIN, SUPER) %}<th>Agregar o quitar piezas</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for r in repuestos %}
+        <tr>
+          <td><strong>{{ r.SKU }}</strong></td>
+          <td>{{ r.Descripcion }}</td>
+          <td class="num {{ 'poco' if r.Bajo }}">{{ r.Existencia }}</td>
+          <td>{% if r.Existencia == 0 %}<span class="etiqueta rojo">Se acabó</span>{% elif r.Bajo %}<span class="etiqueta rojo">Por acabarse</span>{% endif %}</td>
+          {% if usuario.Rol in (ADMIN, SUPER) %}
+          <td>
+            <form method="post" class="form-en-linea">
+              <input type="hidden" name="id_repuesto" value="{{ r.IdRepuesto }}">
+              <input type="number" name="cantidad" min="1" value="1" required aria-label="Cantidad de {{ r.SKU }}">
+              <button class="boton chico color-verde" name="accion" value="agregar">Agregar</button>
+              <button class="boton chico color-gris" name="accion" value="quitar">Quitar</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "pagina.html" %}
+{% import "_macros.html" as m with context %}
+{% set color = "naranja" if estado == "Abierta" and usuario.Rol == SUPER else "azul" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block subtitulo %}{{ subtitulo }}{% endblock %}
+{% block botones %}
+  <a class="boton-blanco" href="{{ url_for('orden_nueva') }}"><i class="ti ti-plus"></i> Reportar falla</a>
+{% endblock %}
+
+{% macro tarjeta_orden(o) %}
+<div class="renglon {{ 'urgente' if o.Prioridad == 1 and o.EstadoOrden != 'Cerrada' }}">
+  <div class="principal">
+    <div class="etiquetas">
+      <h3>Folio {{ o.Folio }}</h3> {{ m.prioridad(o.Prioridad) }} {{ m.estado(o.EstadoOrden) }}
+    </div>
+    <p><strong>{{ o.CodigoEquipo }}</strong> · {{ o.Equipo }} <span class="gris">({{ o.Area }})</span></p>
+    <p class="falla">{{ o.TipoFalla }}: {{ o.DescripcionFalla }}</p>
+    <div class="datos">
+      {% if usuario.Rol != TEC %}<div><span>Técnico</span>{{ o.Tecnico or 'Sin asignar' }}</div>{% endif %}
+      <div><span>Abierta el</span>{{ o.Apertura|fecha }}</div>
+      {% if o.Cierre %}
+      <div><span>Cerrada el</span>{{ o.Cierre|fecha }}</div>
+      <div><span>Tardó</span>{{ o.HorasResolucion }} horas</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="acciones">
+    {% if usuario.Rol == SUPER and o.EstadoOrden == 'Abierta' %}
+    <form method="post" action="{{ url_for('orden_asignar', id_orden=o.IdOrden) }}">
+      <input type="hidden" name="volver" value="lista">
+      <select name="tecnico" required aria-label="Técnico">
+        <option value="">Elige un técnico…</option>
+        {% for t in tecnicos %}<option value="{{ t.IdTecnico }}">{{ t.Nombre }}</option>{% endfor %}
+      </select>
+      <button class="boton color-naranja">Asignar</button>
+    </form>
+    {% endif %}
+    {% if usuario.Rol == TEC and o.EstadoOrden == 'Asignada' %}
+    <a class="boton" href="{{ url_for('orden_intervencion', id_orden=o.IdOrden) }}"><i class="ti ti-tool"></i> Registrar reparación</a>
+    {% endif %}
+    {% if usuario.Rol in (SUPER, TEC) %}
+    <a class="boton secundario" href="{{ url_for('orden_detalle', id_orden=o.IdOrden) }}"><i class="ti ti-eye"></i> Ver orden</a>
+    {% endif %}
+  </div>
+</div>
+{% endmacro %}
+
+{% block contenido %}
+{% if usuario.Rol == TEC %}
+  {# El técnico solo ve sus órdenes: primero las que tiene que atender #}
+  <h2 class="seccion">Por atender ({{ pendientes|length }})</h2>
+  <div class="lista">
+    {% for o in pendientes %}{{ tarjeta_orden(o) }}{% else %}{{ m.vacio('No tienes órdenes pendientes. ¡Buen trabajo!') }}{% endfor %}
+  </div>
+  <h2 class="seccion">Terminadas ({{ terminadas|length }})</h2>
+  <div class="lista">
+    {% for o in terminadas %}{{ tarjeta_orden(o) }}{% else %}{{ m.vacio('Todavía no has cerrado órdenes.') }}{% endfor %}
+  </div>
+{% else %}
+  <nav class="pestanas">
+    {% for clave, texto in pestanas %}
+    <a href="{{ url_for('ordenes', estado=clave) if clave else url_for('ordenes') }}"
+       class="{{ 'activa' if (estado or 'Todas') == (clave or 'Todas') }}">{{ texto }}<b>{{ cuentas[clave or 'Todas'] }}</b></a>
+    {% endfor %}
+  </nav>
+  <p class="gris chico separado">Abierta = todavía sin técnico · Asignada = un técnico la está reparando · Cerrada = ya quedó.</p>
+  <div class="lista">
+    {% for o in lista %}{{ tarjeta_orden(o) }}{% else %}{{ m.vacio('No hay órdenes aquí.') }}{% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

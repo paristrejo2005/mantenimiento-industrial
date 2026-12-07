@@ -1,0 +1,79 @@
+{% extends "pagina.html" %}
+{% import "_macros.html" as m with context %}
+{% set color = "rosa" %}
+{% block titulo %}Usuarios{% endblock %}
+{% block subtitulo %}Cuentas para entrar al sistema y el rol de cada una{% endblock %}
+{% block botones %}<a class="boton-blanco" href="#nuevo"><i class="ti ti-plus"></i> Nueva cuenta</a>{% endblock %}
+
+{% block contenido %}
+<div class="tarjeta formulario-oculto" id="nuevo">
+  <h2>Nueva cuenta</h2>
+  <form method="post">
+    <div class="cuadricula dos sin-margen">
+      <div class="campo"><label for="rol">Rol</label>
+        <select id="rol" name="rol" required>
+          <option value="Tecnico">Técnico</option>
+          <option value="Supervisor">Supervisor</option>
+          <option value="Administrador">Administrador</option>
+        </select></div>
+      <div class="campo"><label for="tecnico">Técnico (solo si el rol es Técnico)</label>
+        <select id="tecnico" name="tecnico">
+          <option value="">—</option>
+          {% for t in tecnicos_sin_cuenta %}<option value="{{ t.IdTecnico }}">{{ t.Nombre }} (su ID será {{ id_acceso(t.IdTecnico) }})</option>{% endfor %}
+        </select>
+        <p class="ayuda">Los técnicos entran con su ID; no hace falta escribir usuario.</p></div>
+      <div class="campo"><label for="usuario">Usuario (solo Supervisor o Administrador)</label>
+        <input type="text" id="usuario" name="usuario" maxlength="50" placeholder="Ejemplo: supervisor2"></div>
+      <div class="campo"><label for="password">Contraseña</label>
+        <input type="password" id="password" name="password" minlength="8" maxlength="200" required>
+        <p class="ayuda">Mínimo 8 caracteres. Se guarda como hash, nunca en texto.</p></div>
+    </div>
+    <div class="botones">
+      <button class="boton">Crear cuenta</button>
+      <a class="boton secundario" href="#">Cancelar</a>
+    </div>
+  </form>
+</div>
+
+<div class="cuadricula cuatro">
+  <div class="numero color-rosa"><span>Cuentas activas</span><strong>{{ usuarios|selectattr('Activo')|list|length }}</strong></div>
+  <div class="numero color-indigo"><span>Administradores</span><strong>{{ usuarios|selectattr('Rol', 'equalto', ADMIN)|list|length }}</strong></div>
+  <div class="numero color-azul"><span>Supervisores</span><strong>{{ usuarios|selectattr('Rol', 'equalto', SUPER)|list|length }}</strong></div>
+  <div class="numero color-ambar"><span>Técnicos</span><strong>{{ usuarios|selectattr('Rol', 'equalto', TEC)|list|length }}</strong></div>
+</div>
+
+<div class="tarjeta">
+  <p class="nota"><i class="ti ti-user-shield"></i> «Entrar a su cuenta» sirve para ayudar a un empleado: ves exactamente lo que él ve.
+    La hora de entrada y de salida quedan registradas.</p>
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th>Creada el</th><th></th></tr></thead>
+      <tbody>
+      {% for u in usuarios %}
+        <tr>
+          <td><strong>{{ u.NombreUsuario }}</strong></td>
+          <td>{{ u.Tecnico or '—' }}</td>
+          <td>{{ ROLES.get(u.Rol, u.Rol) }}</td>
+          <td>{{ m.activo(u.Activo) }}</td>
+          <td class="celda-fecha">{{ u.FechaAlta|fecha(false) }}</td>
+          <td class="acciones-celda">
+            {% if u.IdUsuario != usuario.IdUsuario %}
+              {% if u.Rol != ADMIN and u.Activo %}
+              <form method="post" action="{{ url_for('cuenta_entrar', id_objetivo=u.IdUsuario) }}">
+                <button class="boton chico secundario"><i class="ti ti-login"></i> Entrar a su cuenta</button></form>
+              {% endif %}
+              <form method="post" action="{{ url_for('usuario_activo', id_objetivo=u.IdUsuario) }}"
+                    {% if u.Activo %}onsubmit="return confirm('¿Desactivar la cuenta {{ u.NombreUsuario }}? Ya no podrá entrar.')"{% endif %}>
+                <button class="boton chico {{ 'color-gris' if u.Activo else 'color-verde' }}">{{ 'Desactivar' if u.Activo else 'Activar' }}</button>
+              </form>
+            {% else %}
+              <span class="gris chico">Tu cuenta</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

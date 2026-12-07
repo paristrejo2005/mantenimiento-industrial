@@ -1,0 +1,61 @@
+{% extends "pagina.html" %}
+{% import "_macros.html" as m with context %}
+{% set color = "ambar" %}
+{% block titulo %}Técnicos{% endblock %}
+{% block subtitulo %}Personal de mantenimiento y cuántas órdenes tiene cada uno{% endblock %}
+{% block botones %}
+  {% if usuario.Rol == ADMIN %}<a class="boton-blanco" href="#nuevo"><i class="ti ti-plus"></i> Nuevo técnico</a>{% endif %}
+{% endblock %}
+
+{% block contenido %}
+{% if usuario.Rol == ADMIN %}
+<div class="tarjeta formulario-oculto" id="nuevo">
+  <h2>Nuevo técnico</h2>
+  <form method="post" class="fila">
+    <div class="campo"><label for="nombre">Nombre completo</label>
+      <input type="text" id="nombre" name="nombre" maxlength="100" required></div>
+    <div class="campo"><label for="correo">Correo</label>
+      <input type="email" id="correo" name="correo" maxlength="150" required placeholder="nombre@planta.mx"></div>
+    <button class="boton">Guardar</button>
+    <a class="boton secundario angosto" href="#">Cancelar</a>
+  </form>
+  <p class="nota arriba-chico">Para que pueda entrar al sistema, créale su cuenta en <a href="{{ url_for('usuarios') }}#nuevo">Usuarios</a>.</p>
+</div>
+{% endif %}
+
+<div class="cuadricula dos">
+  <div class="numero color-verde"><span>Activos</span><strong>{{ tecnicos|selectattr('Activo')|list|length }}</strong></div>
+  <div class="numero color-gris"><span>Inactivos (no se les puede asignar nada)</span><strong>{{ tecnicos|rejectattr('Activo')|list|length }}</strong></div>
+</div>
+
+<div class="tarjeta">
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead><tr>
+        {% if usuario.Rol == ADMIN %}<th>ID para entrar</th>{% endif %}
+        <th>Nombre</th><th>Correo</th><th>Estado</th><th class="num">Órdenes en reparación</th>
+        {% if usuario.Rol == ADMIN %}<th></th>{% endif %}
+      </tr></thead>
+      <tbody>
+      {% for t in tecnicos %}
+        <tr>
+          {% if usuario.Rol == ADMIN %}<td>{{ cuentas.get(t.IdTecnico) or 'Sin cuenta' }}</td>{% endif %}
+          <td><strong>{{ t.Nombre }}</strong></td>
+          <td>{{ t.Correo }}</td>
+          <td>{{ m.activo(t.Activo) }}</td>
+          <td class="num {{ 'cero' if not carga.get(t.Nombre) }}">{{ carga.get(t.Nombre, 0) }}</td>
+          {% if usuario.Rol == ADMIN %}
+          <td class="acciones-celda">
+            <form method="post" action="{{ url_for('tecnico_activo', id_tecnico=t.IdTecnico) }}"
+                  {% if t.Activo %}onsubmit="return confirm('¿Desactivar a {{ t.Nombre }}?')"{% endif %}>
+              <button class="boton chico {{ 'color-gris' if t.Activo else 'color-verde' }}">{{ 'Desactivar' if t.Activo else 'Activar' }}</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

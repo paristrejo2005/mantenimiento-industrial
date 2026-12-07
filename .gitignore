@@ -1,0 +1,25 @@
+# Contraseñas y configuración local (NUNCA se suben)
+.env
+*.env
+!.env.ejemplo
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Llaves de AWS
+*.pem
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Respaldos de SQL Server
+*.bak
+
+# Bitácoras de la carga de la base en el servidor
+despliegue/logs/

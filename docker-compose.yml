@@ -1,0 +1,33 @@
+# Servidor en la nube: SQL Server 2022 Express + la página web.
+# Las contraseñas salen del archivo .env que crea despliegue/instalar.sh (no se sube a GitHub).
+services:
+  bd:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: mtto_bd
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD}
+      TZ: America/Mexico_City
+    ports:
+      - "1433:1433"          # solo para SSMS; en AWS se limita a ciertas IP
+    volumes:
+      - datos_sql:/var/opt/mssql
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    container_name: mtto_web
+    environment:
+      MTTO_CONN: "DRIVER={ODBC Driver 18 for SQL Server};SERVER=bd,1433;DATABASE=MantenimientoIndustrial;UID=app_web;PWD=${APP_WEB_PASSWORD};Encrypt=yes;TrustServerCertificate=yes;"
+      MTTO_CONN_CONSULTA: "DRIVER={ODBC Driver 18 for SQL Server};SERVER=bd,1433;DATABASE=MantenimientoIndustrial;UID=app_consulta;PWD=${APP_CONSULTA_PASSWORD};Encrypt=yes;TrustServerCertificate=yes;"
+      FLASK_SECRET: ${FLASK_SECRET}
+      TZ: America/Mexico_City
+    ports:
+      - "80:8000"            # la página se abre con http://IP-PUBLICA
+    depends_on:
+      - bd
+    restart: unless-stopped
+
+volumes:
+  datos_sql:

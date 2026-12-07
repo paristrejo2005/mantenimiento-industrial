@@ -1,0 +1,102 @@
+{% extends "pagina.html" %}
+{% set color = "morado" %}
+{% block titulo %}Reportes{% endblock %}
+{% block subtitulo %}Fallas por área, órdenes cerradas por mes y los equipos que más fallan{% endblock %}
+
+{% block contenido %}
+<form method="get" class="tarjeta fila">
+  <div class="campo"><label for="desde">Desde</label><input type="date" id="desde" name="desde" value="{{ desde }}"></div>
+  <div class="campo"><label for="hasta">Hasta</label><input type="date" id="hasta" name="hasta" value="{{ hasta }}"></div>
+  <div class="campo"><label for="anio">Año (para los meses)</label>
+    <select id="anio" name="anio">{% for a in anios %}<option value="{{ a }}" {{ 'selected' if a == anio }}>{{ a }}</option>{% endfor %}</select></div>
+  <button class="boton"><i class="ti ti-search"></i> Ver</button>
+</form>
+
+<div class="tarjeta">
+  <h2>1. Fallas por área</h2>
+  <p class="nota">Del {{ desde|fecha(false) }} al {{ hasta|fecha(false) }}. El lugar se calcula con DENSE_RANK.</p>
+  {% if graficas.areas.valores %}<div class="grafica pastel"><canvas id="g-areas" aria-label="Gráfica de pastel: fallas por área"></canvas></div>{% endif %}
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead><tr><th class="num">Lugar</th><th>Área</th><th class="num">Fallas</th><th class="num">Sin cerrar</th><th class="num">Cerradas</th>
+        <th class="num">Horas promedio</th><th>Falla más común</th></tr></thead>
+      <tbody>
+      {% for a in por_area %}
+        <tr><td class="num">{{ a.Ranking }}</td><td><strong>{{ a.Area }}</strong></td><td class="num">{{ a.TotalFallas }}</td>
+          <td class="num">{{ a.Pendientes }}</td><td class="num">{{ a.Cerradas }}</td>
+          <td class="num">{{ a.PromedioHorasReparacion if a.PromedioHorasReparacion is not none else '—' }}</td>
+          <td>{% if a.FallaMasFrecuente %}{{ a.FallaMasFrecuente }} ({{ a.VecesFallaMasFrecuente }}){% else %}—{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <h2>2. Órdenes cerradas por mes ({{ anio }})</h2>
+  <p class="nota">La línea es el total de cada mes; la tabla lo separa por área (se arma con PIVOT).</p>
+  {% if pivot %}
+  <div class="grafica"><canvas id="g-meses" aria-label="Gráfica de líneas: órdenes cerradas en total por mes"></canvas></div>
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead><tr><th>Área</th>{% for mes in meses %}<th class="num">{{ mes[:3] }}</th>{% endfor %}<th class="num">Total</th></tr></thead>
+      <tbody>
+      {% for f in pivot %}
+        <tr><td><strong>{{ f.Area }}</strong></td>
+          {% for mes in meses %}<td class="num {{ 'cero' if not f[mes] }}">{{ f[mes] }}</td>{% endfor %}
+          <td class="num"><strong>{{ f.Total }}</strong></td></tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr><td>Total</td>
+        {% for mes in meses %}<td class="num">{{ pivot|sum(attribute=mes) }}</td>{% endfor %}
+        <td class="num">{{ pivot|sum(attribute='Total') }}</td></tr></tfoot>
+    </table>
+  </div>
+  {% else %}
+  <p class="gris">No hay órdenes cerradas en {{ anio }}.</p>
+  {% endif %}
+</div>
+
+<div class="cuadricula dos">
+  <div class="tarjeta">
+    <h2>3. Equipos que más fallan</h2>
+    <p class="nota">Con DENSE_RANK: si dos equipos empatan, comparten el lugar.</p>
+    <div class="grafica"><canvas id="g-ranking" aria-label="Gráfica de líneas: fallas por equipo"></canvas></div>
+    <table class="tabla">
+      <thead><tr><th class="num">Lugar</th><th>Equipo</th><th>Área</th><th class="num">Fallas</th></tr></thead>
+      <tbody>
+      {% for r in ranking %}
+        <tr><td class="num">{{ r.Ranking }}</td>
+          <td><a href="{{ url_for('equipo_historial', id_equipo=id_por_codigo[r.Codigo]) }}">{{ r.Codigo }}</a> · {{ r.Equipo }}</td>
+          <td>{{ r.Area }}</td><td class="num">{{ r.TotalFallas }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tarjeta">
+    <h2>4. Fallas que se repiten</h2>
+    <p class="nota">El mismo equipo con el mismo tipo de falla 3 veces o más en los últimos 90 días.</p>
+    {% if recurrentes %}
+    <div class="grafica"><canvas id="g-recurrentes" aria-label="Gráfica de líneas: veces que se repitió cada falla"></canvas></div>
+    <table class="tabla">
+      <thead><tr><th>Equipo</th><th>Falla</th><th class="num">Veces</th><th>Última vez</th></tr></thead>
+      <tbody>
+      {% for r in recurrentes %}
+        <tr><td><strong>{{ r.Codigo }}</strong> · {{ r.Equipo }}</td><td>{{ r.TipoFalla }}</td>
+          <td class="num">{{ r.Repeticiones }}</td><td class="celda-fecha">{{ r.UltimaVez|fecha(false) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="gris">Ninguna falla se ha repetido tanto. ¡Bien!</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="application/json" id="datos-graficas">{{ graficas|tojson }}</script>
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/reportes.js') }}"></script>
+{% endblock %}

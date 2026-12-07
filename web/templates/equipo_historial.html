@@ -1,0 +1,48 @@
+{% extends "pagina.html" %}
+{% import "_macros.html" as m with context %}
+{% set color = "turquesa" %}
+{% set volver_a = url_for('equipos') %}
+{% block titulo %}{{ e.Codigo }} · {{ e.Nombre }}{% endblock %}
+{% block subtitulo %}Historial de fallas · Área {{ e.Area }}{% endblock %}
+{% block botones %}
+  {% if e.Estado != 'Dado de baja' %}
+  <a class="boton-blanco" href="{{ url_for('orden_nueva', equipo=e.IdEquipo) }}"><i class="ti ti-alert-triangle"></i> Reportar falla de este equipo</a>
+  {% endif %}
+{% endblock %}
+
+{% block contenido %}
+<div class="cuadricula cuatro">
+  <div class="numero"><span>Estado</span><p class="arriba-chico">{{ m.estado(e.Estado) }}</p></div>
+  <div class="numero"><span>Órdenes en total</span><strong>{{ e.TotalOrdenes }}</strong></div>
+  <div class="numero color-rojo"><span>Sin cerrar</span><strong>{{ e.Pendientes or 0 }}</strong></div>
+  <div class="numero color-indigo"><span>Horas promedio para repararlo</span><strong>{{ e.PromedioHorasReparacion if e.PromedioHorasReparacion is not none else '—' }}</strong></div>
+</div>
+
+{% if ordenes %}
+<div class="tarjeta">
+  <h2>Órdenes de este equipo</h2>
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead><tr><th>Folio</th><th>Falla</th><th>Qué pasó</th><th>Prioridad</th><th>Estado</th><th>Técnico</th><th>Abierta</th><th>Cerrada</th><th class="num">Horas</th></tr></thead>
+      <tbody>
+      {% for o in ordenes %}
+        <tr>
+          <td>{% if usuario.Rol == SUPER %}<a href="{{ url_for('orden_detalle', id_orden=o.IdOrden) }}">{{ o.Folio }}</a>{% else %}{{ o.Folio }}{% endif %}</td>
+          <td>{{ o.TipoFalla }}</td>
+          <td>{{ o.DescripcionFalla }}</td>
+          <td>{{ m.prioridad(o.Prioridad) }}</td>
+          <td>{{ m.estado(o.EstadoOrden) }}</td>
+          <td>{{ o.Tecnico or 'Sin asignar' }}</td>
+          <td class="celda-fecha">{{ o.Apertura|fecha }}</td>
+          <td class="celda-fecha">{{ o.Cierre|fecha }}</td>
+          <td class="num">{{ o.HorasResolucion if o.HorasResolucion is not none else '—' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+{{ m.vacio('Este equipo no ha tenido fallas.') }}
+{% endif %}
+{% endblock %}

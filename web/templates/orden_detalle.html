@@ -1,0 +1,89 @@
+{% extends "pagina.html" %}
+{% import "_macros.html" as m with context %}
+{% set color = "azul" %}
+{% set volver_a = url_for('ordenes') %}
+{% block titulo %}Orden {{ o.Folio }}{% endblock %}
+{% block subtitulo %}{{ o.CodigoEquipo }} · {{ o.Equipo }} ({{ o.Area }}){% endblock %}
+{% block botones %}
+  {% if usuario.Rol == TEC and o.EstadoOrden == 'Asignada' %}
+  <a class="boton-blanco" href="{{ url_for('orden_intervencion', id_orden=o.IdOrden) }}"><i class="ti ti-tool"></i> Registrar reparación</a>
+  {% endif %}
+{% endblock %}
+
+{% block contenido %}
+<div class="tarjeta">
+  <div class="etiquetas-orden">{{ m.prioridad(o.Prioridad) }} {{ m.estado(o.EstadoOrden) }}</div>
+  <p class="falla"><strong>{{ o.TipoFalla }}:</strong> {{ o.DescripcionFalla }}</p>
+  <div class="datos grandes">
+    <div><span>Equipo</span>{{ o.CodigoEquipo }} · {{ o.Equipo }}</div>
+    <div><span>Área</span>{{ o.Area }}</div>
+    <div><span>Técnico</span>{{ o.Tecnico or 'Sin asignar' }}</div>
+    <div><span>Abierta el</span>{{ o.Apertura|fecha }}</div>
+    <div><span>Asignada el</span>{{ o.FechaAsignacion|fecha }}</div>
+    <div><span>Cerrada el</span>{{ o.Cierre|fecha }}</div>
+    {% if o.HorasResolucion is not none %}<div><span>Tardó</span>{{ o.HorasResolucion }} horas</div>{% endif %}
+  </div>
+</div>
+
+{# ---------- Supervisor: asignar y cambiar prioridad ---------- #}
+{% if usuario.Rol == SUPER and o.EstadoOrden != 'Cerrada' %}
+<div class="cuadricula dos">
+  <div class="tarjeta color-naranja">
+    <h2>{{ 'Cambiar de técnico' if o.Tecnico else 'Asignar técnico' }}</h2>
+    <form method="post" action="{{ url_for('orden_asignar', id_orden=o.IdOrden) }}" class="fila">
+      <select name="tecnico" required aria-label="Técnico">
+        <option value="">Elige un técnico…</option>
+        {% for t in tecnicos %}<option value="{{ t.IdTecnico }}">{{ t.Nombre }}</option>{% endfor %}
+      </select>
+      <button class="boton">Asignar</button>
+    </form>
+  </div>
+  <div class="tarjeta color-indigo">
+    <h2>Cambiar prioridad</h2>
+    <form method="post" action="{{ url_for('orden_prioridad', id_orden=o.IdOrden) }}" class="fila">
+      <select name="prioridad" aria-label="Prioridad">
+        {% for n, texto in PRIORIDADES.items() %}<option value="{{ n }}" {{ 'selected' if n == o.Prioridad }}>{{ n }} · {{ texto }}</option>{% endfor %}
+      </select>
+      <button class="boton">Guardar</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{# ---------- Técnico: cerrar ---------- #}
+{% if usuario.Rol == TEC and o.EstadoOrden == 'Asignada' %}
+<div class="tarjeta borde color-verde">
+  <h2>¿Ya quedó?</h2>
+  {% if intervenciones %}
+  <p class="separado">Si el equipo ya funciona, cierra la orden. El equipo regresa a "Cerrado" solo (lo hace un trigger).</p>
+  <form method="post" action="{{ url_for('orden_cerrar', id_orden=o.IdOrden) }}"
+        onsubmit="return confirm('¿Cerrar la orden {{ o.Folio }}? Ya no se podrá cambiar.')">
+    <button class="boton"><i class="ti ti-circle-check"></i> Cerrar orden</button>
+  </form>
+  {% else %}
+  <p>Primero registra la reparación (botón de arriba). Una orden no se puede cerrar sin reparación.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+{# ---------- Reparaciones (el texto se guarda cifrado) ---------- #}
+<div class="tarjeta">
+  <h2>Reparaciones</h2>
+  <p class="nota"><i class="ti ti-lock"></i> Lo que escribe el técnico se guarda cifrado; solo Supervisor y Técnico lo pueden leer.</p>
+  {% for i in intervenciones %}
+  <div class="reparacion">
+    <p><strong>{{ i.Tecnico }}</strong> <span class="gris">· {{ i.Fecha|fecha }}</span></p>
+    <div class="texto"><strong>Qué tenía:</strong> {{ i.Diagnostico }}</div>
+    {% if i.NotaTecnica %}<div class="texto"><strong>Notas:</strong> {{ i.NotaTecnica }}</div>{% endif %}
+    {% if i.Consumos %}
+    <p class="chico arriba-chico"><strong>Piezas usadas:</strong>
+      {% for c in i.Consumos %}{{ c.Cantidad }} × {{ c.Descripcion }} ({{ c.SKU }}){{ ', ' if not loop.last }}{% endfor %}</p>
+    {% else %}
+    <p class="chico gris arriba-chico">No usó piezas.</p>
+    {% endif %}
+  </div>
+  {% else %}
+  <p class="gris">Todavía no hay reparaciones registradas.</p>
+  {% endfor %}
+</div>
+{% endblock %}

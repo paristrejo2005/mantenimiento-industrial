@@ -1,0 +1,23 @@
+{# Todas las páginas internas: barra de color con flecha para regresar, y el contenido abajo.
+   Cada página pone su color con  {% set color = "cian" %}  y a dónde regresa con  {% set volver_a = ... %} #}
+{% extends "base.html" %}
+{% block clase_cuerpo %}color-{{ color|default('azul') }}{% endblock %}
+{% block cuerpo %}
+<header class="encabezado">
+  <div class="encabezado-contenido">
+    <div class="encabezado-titulo">
+      <a class="volver" href="{{ volver_a|default(url_for('inicio')) }}" title="Regresar" aria-label="Regresar">
+        <i class="ti ti-arrow-left"></i></a>
+      <div>
+        <h1>{{ self.titulo() }}</h1>
+        <p>{% block subtitulo %}{% endblock %}</p>
+      </div>
+    </div>
+    <div class="encabezado-botones">{% block botones %}{% endblock %}</div>
+  </div>
+</header>
+<main class="contenedor">
+  {% include "_avisos.html" %}
+  {% block contenido %}{% endblock %}
+</main>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "pagina.html" %}
+{% import "_macros.html" as m with context %}
+{% set color = "turquesa" %}
+{% block titulo %}Equipos{% endblock %}
+{% block subtitulo %}Máquinas de la planta, su estado y su historial de fallas{% endblock %}
+{% block botones %}
+  {% if usuario.Rol == ADMIN %}<a class="boton-blanco" href="#nuevo"><i class="ti ti-plus"></i> Nuevo equipo</a>{% endif %}
+{% endblock %}
+
+{% block contenido %}
+{% if usuario.Rol == ADMIN %}
+<div class="tarjeta formulario-oculto" id="nuevo">
+  <h2>Nuevo equipo</h2>
+  <form method="post" class="fila">
+    <div class="campo"><label for="codigo">Código</label>
+      <input type="text" id="codigo" name="codigo" maxlength="20" required placeholder="Ejemplo: PRE-003"></div>
+    <div class="campo"><label for="nombre">Nombre</label>
+      <input type="text" id="nombre" name="nombre" maxlength="100" required placeholder="Ejemplo: Prensa de 100 t"></div>
+    <div class="campo"><label for="area">Área</label>
+      <select id="area" name="area" required>
+        <option value="">Elige el área…</option>
+        {% for a in areas %}<option value="{{ a.IdArea }}">{{ a.Nombre }}</option>{% endfor %}
+      </select></div>
+    <button class="boton">Guardar</button>
+    <a class="boton secundario angosto" href="#">Cancelar</a>
+  </form>
+</div>
+{% endif %}
+
+<div class="cuadricula tres">
+  <div class="numero color-verde"><span>Cerrados</span><strong>{{ cuenta['Cerrado'] }}</strong></div>
+  <div class="numero color-ambar"><span>En mantenimiento</span><strong>{{ cuenta['En mantenimiento'] }}</strong></div>
+  <div class="numero color-gris"><span>Dados de baja</span><strong>{{ cuenta['Dado de baja'] }}</strong></div>
+</div>
+
+<nav class="pestanas">
+  <a href="{{ url_for('equipos') }}" class="{{ 'activa' if not area_sel }}">Todas las áreas</a>
+  {% for a in areas %}<a href="{{ url_for('equipos', area=a.IdArea) }}" class="{{ 'activa' if a.IdArea == area_sel }}">{{ a.Nombre }}</a>{% endfor %}
+</nav>
+
+{% if equipos %}
+<div class="tarjeta">
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead><tr><th>Código</th><th>Nombre</th><th>Área</th><th>Estado</th><th class="num">Fallas en el año</th><th></th></tr></thead>
+      <tbody>
+      {% for e in equipos %}
+        <tr>
+          <td><strong>{{ e.Codigo }}</strong></td>
+          <td>{{ e.Nombre }}</td>
+          <td>{{ e.Area }}</td>
+          <td>{{ m.estado(e.Estado) }}</td>
+          <td class="num {{ 'cero' if not e.Fallas }}">{{ e.Fallas }}</td>
+          <td class="acciones-celda">
+            <a class="boton chico secundario" href="{{ url_for('equipo_historial', id_equipo=e.IdEquipo) }}">Historial</a>
+            {% if usuario.Rol == ADMIN %}
+              {% if e.Estado == 'Dado de baja' %}
+              <form method="post" action="{{ url_for('equipo_baja', id_equipo=e.IdEquipo) }}">
+                <button class="boton chico color-verde">Reactivar</button></form>
+              {% else %}
+              <form method="post" action="{{ url_for('equipo_baja', id_equipo=e.IdEquipo) }}"
+                    onsubmit="return confirm('¿Dar de baja {{ e.Codigo }}? Ya no se le podrán reportar fallas.')">
+                <button class="boton chico color-gris">Dar de baja</button></form>
+              {% endif %}
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+{{ m.vacio('No hay equipos en esta área.') }}
+{% endif %}
+{% endblock %}

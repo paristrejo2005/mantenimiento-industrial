@@ -1,0 +1,48 @@
+{% extends "pagina.html" %}
+{% set color = "rojo" %}
+{% block titulo %}Reportar falla{% endblock %}
+{% block subtitulo %}Avisa que un equipo dejó de funcionar bien{% endblock %}
+{% block contenido %}
+<div class="tarjeta">
+  <form method="post">
+    <div class="cuadricula dos sin-margen">
+      <div class="campo">
+        <label for="equipo">¿Qué equipo falló?</label>
+        <select id="equipo" name="equipo" required>
+          <option value="">Elige el equipo…</option>
+          {% for e in equipos %}
+          <option value="{{ e.IdEquipo }}" {{ 'selected' if e.IdEquipo == equipo_sel }}>{{ e.Codigo }} · {{ e.Nombre }} ({{ e.Area }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="campo">
+        <label for="tipo_falla">¿Qué tipo de falla es?</label>
+        <select id="tipo_falla" name="tipo_falla" required>
+          <option value="">Elige el tipo…</option>
+          {% for t in tipos %}<option value="{{ t.IdTipoFalla }}">{{ t.Nombre }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="descripcion">¿Qué le pasa?</label>
+      <textarea id="descripcion" name="descripcion" maxlength="500" required
+                placeholder="Ejemplo: hace un ruido fuerte al bajar el pistón"></textarea>
+    </div>
+    {% if usuario.Rol == SUPER %}
+    <div class="campo">
+      <label for="prioridad">Prioridad</label>
+      <select id="prioridad" name="prioridad">
+        <option value="">Que la calcule el sistema</option>
+        {% for n, texto in PRIORIDADES.items() %}<option value="{{ n }}">{{ n }} · {{ texto }}</option>{% endfor %}
+      </select>
+    </div>
+    {% else %}
+    <p class="gris chico">La prioridad la pone el sistema: si el equipo ya falló varias veces este mes, sale más urgente.</p>
+    {% endif %}
+    <div class="botones">
+      <button class="boton"><i class="ti ti-send"></i> Enviar reporte</button>
+      <a class="boton secundario" href="{{ url_for('inicio') }}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

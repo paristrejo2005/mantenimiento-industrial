@@ -1,0 +1,155 @@
+{% extends "pagina.html" %}
+{% set color = "gris" %}
+{% block titulo %}{{ tabla.Etiqueta if tabla else 'Ver tablas' }}{% endblock %}
+{% block subtitulo %}{% if tabla %}{{ 'Vista' if tabla.Vista else 'Tabla' }} {{ tabla.Nombre }} · solo para consultar{% else %}Todas las tablas de la base, solo para consultar{% endif %}{% endblock %}
+
+{% macro aviso_error(e) %}
+<div class="aviso color-rojo" role="alert"><i class="ti ti-alert-circle"></i>
+  <div><strong>{{ 'La página no aceptó la consulta' if e.origen == 'pagina' else 'SQL Server no aceptó la consulta' }}.</strong> {{ e.mensaje }}</div>
+</div>
+{% endmacro %}
+
+{% block contenido %}
+{% if error and not grupos %}
+  {{ aviso_error(error) }}
+{% else %}
+<div class="explorador">
+  <aside class="lista-tablas">
+    {% for g in grupos %}
+    <h3>{{ g.Nombre }}</h3>
+    {% for t in g.Tablas %}
+    <a href="{{ url_for('datos', t=t.Nombre) }}" class="{{ 'activa' if tabla and t.Nombre == tabla.Nombre }}" title="{{ t.Descripcion }}">
+      <span>{{ t.Etiqueta }}</span>{% if t.Filas is not none %}<small>{{ t.Filas }}</small>{% endif %}
+    </a>
+    {% endfor %}
+    {% endfor %}
+  </aside>
+
+  <div>
+  {% if tabla %}
+    {% set aplicados = resultado.chips if resultado else [] %}
+    <form method="get" action="{{ url_for('datos') }}" class="tarjeta">
+      <p class="gris separado">{{ tabla.Descripcion }}</p>
+      <input type="hidden" name="t" value="{{ tabla.Nombre }}">
+      {% for k in ('o', 'dir', 'n') %}{% if args.get(k) %}<input type="hidden" name="{{ k }}" value="{{ args[k] }}">{% endif %}{% endfor %}
+      <div class="fila">
+        <input type="search" name="q" value="{{ args.get('q', '') }}" placeholder="Buscar en {{ tabla.Etiqueta|lower }}…" aria-label="Buscar">
+        <button class="boton"><i class="ti ti-search"></i> Buscar</button>
+        {% if aplicados or args.get('q') %}<a class="boton secundario" href="{{ url_for('datos', t=tabla.Nombre) }}">Quitar filtros</a>{% endif %}
+      </div>
+
+      {% if controles %}
+      <details class="filtros" {{ 'open' if aplicados }}>
+        <summary>Filtrar por columna</summary>
+        <div class="cuadricula tres arriba-chico sin-margen">
+          {% for f in controles %}
+          <div class="campo">
+            <label>{{ f.Etiqueta }}</label>
+            {% if f.Tipo == 'lista' %}
+              <select name="f.{{ f.Columna }}">
+                <option value="">Todos</option>
+                {% for valor, texto in f.Opciones %}<option value="{{ valor }}" {{ 'selected' if args.get('f.' ~ f.Columna) == valor }}>{{ texto }}</option>{% endfor %}
+              </select>
+            {% elif f.Tipo == 'sino' %}
+              <select name="f.{{ f.Columna }}">
+                <option value="">Todos</option>
+                <option value="1" {{ 'selected' if args.get('f.' ~ f.Columna) == '1' }}>Sí</option>
+                <option value="0" {{ 'selected' if args.get('f.' ~ f.Columna) == '0' }}>No</option>
+              </select>
+            {% elif f.Tipo == 'exacto' %}
+              <input type="number" name="f.{{ f.Columna }}" value="{{ args.get('f.' ~ f.Columna, '') }}" placeholder="Número exacto">
+            {% elif f.Tipo == 'contiene' %}
+              <input type="text" name="c.{{ f.Columna }}" value="{{ args.get('c.' ~ f.Columna, '') }}" placeholder="Que contenga…">
+            {% elif f.Tipo == 'fecha' %}
+              <div class="fila">
+                <input type="date" name="d.{{ f.Columna }}" value="{{ args.get('d.' ~ f.Columna, '') }}" title="Desde" aria-label="{{ f.Etiqueta }} desde">
+                <input type="date" name="h.{{ f.Columna }}" value="{{ args.get('h.' ~ f.Columna, '') }}" title="Hasta" aria-label="{{ f.Etiqueta }} hasta">
+              </div>
+            {% elif f.Tipo == 'rango' %}
+              <div class="fila">
+                <input type="number" step="any" name="min.{{ f.Columna }}" value="{{ args.get('min.' ~ f.Columna, '') }}" placeholder="Desde">
+                <input type="number" step="any" name="max.{{ f.Columna }}" value="{{ args.get('max.' ~ f.Columna, '') }}" placeholder="Hasta">
+              </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <button class="boton arriba-chico">Aplicar filtros</button>
+      </details>
+      {% endif %}
+
+      {% if aplicados %}
+      <div class="chips">
+        {% for clave, texto in aplicados %}<a class="chip" href="{{ url(args, quitar=(clave, 'p')) }}" title="Quitar este filtro">{{ texto }} ✕</a>{% endfor %}
+      </div>
+      {% endif %}
+    </form>
+
+    {% if error %}{{ aviso_error(error) }}{% endif %}
+
+    {% if resultado %}
+    <div class="tarjeta">
+      <h2 id="total-registros">{{ resultado.total }} registro{{ '' if resultado.total == 1 else 's' }}</h2>
+      {% if resultado.protegidas %}
+      <p class="nota"><i class="ti ti-lock"></i>
+        {% for c in resultado.protegidas %}<strong>{{ c.Etiqueta }}</strong>{{ ', ' if not loop.last }}{% endfor %}:
+        la base no deja consultar esta columna con esta cuenta, por eso no aparece.</p>
+      {% endif %}
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead><tr>
+            {% for c in resultado.columnas %}
+            <th>
+              {% if c.Tipo in ('binario', 'otro') or c.Cifrada %}{{ c.Etiqueta }}
+              {% else %}
+                {% set actual = resultado.orden == c.Nombre %}
+                <a href="{{ url(args, quitar=('p',), o=c.Nombre, dir=('desc' if actual and resultado.dir == 'asc' else 'asc')) }}" title="Ordenar">
+                  {{ c.Etiqueta }} {% if actual %}<i class="ti ti-arrow-{{ 'up' if resultado.dir == 'asc' else 'down' }}"></i>{% endif %}</a>
+              {% endif %}
+            </th>
+            {% endfor %}
+          </tr></thead>
+          <tbody>
+          {% for f in resultado.filas %}
+            <tr class="fila-datos">
+              {% for texto, clase in f.Celdas %}
+              <td class="celda-{{ clase.split('-')[0] }}">
+                {%- if clase.startswith('estado-') -%}<span class="etiqueta {{ clase[7:] }}">{{ texto }}</span>
+                {%- elif clase.startswith('prioridad-') -%}<span class="etiqueta {{ clase }}">{{ texto }}</span>
+                {%- elif clase in ('cifrado', 'binario') -%}<i class="ti ti-lock"></i> {{ texto }}
+                {%- else -%}{{ texto }}{%- endif -%}
+              </td>
+              {% endfor %}
+            </tr>
+          {% else %}
+            <tr><td colspan="{{ resultado.columnas|length }}" class="gris">Ningún registro cumple con la búsqueda.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="paginas">
+        {% set desde = (resultado.pagina - 1) * resultado.por_pagina + 1 %}
+        <span class="gris chico">
+          {% if resultado.total %}Mostrando {{ desde }} a {{ desde + resultado.filas|length - 1 }} de {{ resultado.total }}{% else %}Sin registros{% endif %}
+          · Por página:
+          {% for n in (25, 50, 100) %}{% if n == resultado.por_pagina %}<strong>{{ n }}</strong>{% else %}<a href="{{ url(args, quitar=('p',), n=n) }}">{{ n }}</a>{% endif %}{{ ' ' }}{% endfor %}
+        </span>
+        {% if resultado.paginas > 1 %}
+        <nav aria-label="Páginas">
+          {% set p = resultado.pagina %}
+          {% if p > 1 %}<a href="{{ url(args, p=p - 1) }}" title="Anterior"><i class="ti ti-chevron-left"></i></a>{% endif %}
+          {% for i in range([1, p - 2]|max, [resultado.paginas, p + 2]|min + 1) %}
+            {% if i == p %}<span class="actual">{{ i }}</span>{% else %}<a href="{{ url(args, p=i) }}">{{ i }}</a>{% endif %}
+          {% endfor %}
+          {% if p < resultado.paginas %}<a href="{{ url(args, p=p + 1) }}" title="Siguiente"><i class="ti ti-chevron-right"></i></a>{% endif %}
+        </nav>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+pruebas_web.py
+casos_aceptacion.py
+probar_conexion.py

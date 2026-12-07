@@ -1,0 +1,41 @@
+{% extends "pagina.html" %}
+{% set color = "azul" %}
+{% block titulo %}Áreas y fallas{% endblock %}
+{% block subtitulo %}Áreas de la planta y los tipos de falla que se pueden reportar{% endblock %}
+{% block contenido %}
+<div class="cuadricula dos">
+  <div class="tarjeta">
+    <h2>Áreas ({{ areas|length }})</h2>
+    <table class="tabla">
+      <thead><tr><th>Área</th><th class="num">Equipos</th></tr></thead>
+      <tbody>
+      {% for a in areas %}<tr><td>{{ a.Nombre }}</td><td class="num">{{ a.Equipos }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% if usuario.Rol == ADMIN %}
+    <form method="post" class="fila arriba-chico">
+      <input type="hidden" name="tipo" value="area">
+      <input type="text" name="nombre" maxlength="80" required placeholder="Nombre de la nueva área" aria-label="Nueva área">
+      <button class="boton"><i class="ti ti-plus"></i> Agregar</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="tarjeta">
+    <h2>Tipos de falla ({{ tipos|length }})</h2>
+    <table class="tabla">
+      <thead><tr><th>Tipo de falla</th></tr></thead>
+      <tbody>
+      {% for t in tipos %}<tr><td>{{ t.Nombre }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% if usuario.Rol == ADMIN %}
+    <form method="post" class="fila arriba-chico">
+      <input type="hidden" name="tipo" value="falla">
+      <input type="text" name="nombre" maxlength="80" required placeholder="Nombre del nuevo tipo de falla" aria-label="Nuevo tipo de falla">
+      <button class="boton"><i class="ti ti-plus"></i> Agregar</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

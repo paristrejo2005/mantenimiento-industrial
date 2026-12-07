@@ -1,0 +1,40 @@
+{% extends "pagina.html" %}
+{% set color = "indigo" %}
+{% block titulo %}Resumen{% endblock %}
+{% block subtitulo %}Los números más importantes de la planta, al día de hoy{% endblock %}
+{% block contenido %}
+
+<h2 class="seccion">Órdenes</h2>
+<div class="cuadricula cuatro">
+  <a class="numero color-rojo" href="{{ url_for('ordenes', estado='Abierta') }}"><span>Sin técnico (abiertas)</span><strong>{{ k.Abiertas }}</strong></a>
+  <a class="numero color-ambar" href="{{ url_for('ordenes', estado='Asignada') }}"><span>En reparación (asignadas)</span><strong>{{ k.Asignadas }}</strong></a>
+  <div class="numero color-verde"><span>Cerradas hoy</span><strong>{{ k.CerradasHoy }}</strong></div>
+  <div class="numero color-rojo"><span>Urgentes sin cerrar</span><strong>{{ k.UrgentesPendientes }}</strong></div>
+</div>
+
+<h2 class="seccion">Equipos</h2>
+<div class="cuadricula tres">
+  <div class="numero color-verde"><span>Cerrados</span><strong>{{ equipos['Cerrado'] }}</strong></div>
+  <div class="numero color-ambar"><span>En mantenimiento</span><strong>{{ equipos['En mantenimiento'] }}</strong></div>
+  <div class="numero color-gris"><span>Dados de baja</span><strong>{{ equipos['Dado de baja'] }}</strong></div>
+</div>
+
+<h2 class="seccion">Repuestos y personal</h2>
+<div class="cuadricula cuatro">
+  <div class="numero color-cian"><span>Repuestos registrados</span><strong>{{ total_repuestos }}</strong></div>
+  <div class="numero color-rojo"><span>Por acabarse ({{ stock_bajo }} piezas o menos)</span><strong>{{ poca|length }}</strong>
+    {% if poca %}<small>{% for r in poca %}{{ r.SKU }} (quedan {{ r.Existencia }}){{ ', ' if not loop.last }}{% endfor %}</small>{% endif %}</div>
+  <div class="numero color-ambar"><span>Técnicos activos</span><strong>{{ tecnicos_activos }}</strong></div>
+  {% if usuarios_activos is not none %}
+  <div class="numero color-rosa"><span>Cuentas activas</span><strong>{{ usuarios_activos }}</strong></div>
+  {% endif %}
+</div>
+
+<h2 class="seccion">Lo que más falla (último año)</h2>
+<div class="cuadricula dos">
+  <div class="numero color-morado"><span>Área con más fallas</span>
+    {% if area_top %}<strong>{{ area_top.Area }}</strong><small>{{ area_top.TotalFallas }} fallas</small>{% else %}<strong>—</strong>{% endif %}</div>
+  <div class="numero color-morado"><span>Equipo con más fallas</span>
+    {% if equipo_top %}<strong>{{ equipo_top.Codigo }}</strong><small>{{ equipo_top.Equipo }} · {{ equipo_top.TotalFallas }} fallas</small>{% else %}<strong>—</strong>{% endif %}</div>
+</div>
+{% endblock %}

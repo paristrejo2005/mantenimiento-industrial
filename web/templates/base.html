@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Inicio{% endblock %} · Sistema de Mantenimiento</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/tabler-icons/tabler-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body class="{% block clase_cuerpo %}{% endblock %}">
+  {% if admin_original %}
+  <div class="banner-cuenta">
+    <span><i class="ti ti-user-shield"></i> Estás dentro de la cuenta de <strong>{{ usuario.Nombre }}</strong> ({{ usuario.Usuario }}).
+      La entrada y la salida quedan registradas.</span>
+    <form method="post" action="{{ url_for('cuenta_volver') }}">
+      <button class="boton chico color-ambar">Volver a mi cuenta</button>
+    </form>
+  </div>
+  {% endif %}
+  {% block cuerpo %}{% endblock %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,51 @@
+{% extends "pagina.html" %}
+{% set color = "azul" %}
+{% set volver_a = url_for('orden_detalle', id_orden=o.IdOrden) %}
+{% block titulo %}Registrar reparación{% endblock %}
+{% block subtitulo %}Orden {{ o.Folio }} · {{ o.CodigoEquipo }} {{ o.Equipo }}{% endblock %}
+{% block contenido %}
+<div class="tarjeta">
+  <p class="falla separado"><strong>Falla reportada:</strong> {{ o.TipoFalla }}: {{ o.DescripcionFalla }}</p>
+  <form method="post">
+    <div class="campo">
+      <label for="diagnostico">¿Qué tenía el equipo?</label>
+      <textarea id="diagnostico" name="diagnostico" maxlength="2000" required
+                placeholder="Ejemplo: el rodamiento estaba roto">{{ previo.diagnostico }}</textarea>
+    </div>
+    <div class="campo">
+      <label for="nota">Notas (opcional)</label>
+      <textarea id="nota" name="nota" maxlength="2000"
+                placeholder="Ejemplo: revisar otra vez en un mes">{{ previo.nota }}</textarea>
+      <p class="ayuda"><i class="ti ti-lock"></i> Estos dos textos se guardan cifrados.</p>
+    </div>
+
+    <div class="campo">
+      <span class="titulo-campo">Piezas que usaste (opcional)</span>
+      <div class="fila pieza gris chico"><span>Repuesto</span><span class="angosto cantidad">Cuántas</span></div>
+      {% for n in range(max_rep) %}
+      <div class="fila pieza">
+        <select name="repuesto" aria-label="Repuesto {{ n + 1 }}">
+          <option value="">— Ninguna —</option>
+          {% for r in repuestos %}
+          <option value="{{ r.IdRepuesto }}" {{ 'selected' if previo.repuestos[n] == r.IdRepuesto|string }}>{{ r.SKU }} · {{ r.Descripcion }} (hay {{ r.Existencia }})</option>
+          {% endfor %}
+        </select>
+        <input type="number" name="cantidad" min="1" value="{{ previo.cantidades[n] or 1 }}" class="angosto cantidad" aria-label="Cantidad {{ n + 1 }}">
+      </div>
+      {% endfor %}
+      <p class="ayuda">Si alguna pieza no alcanza, no se guarda nada y la existencia no cambia.</p>
+    </div>
+
+    <label class="casilla color-verde">
+      <input type="checkbox" name="cerrar" value="1" {{ 'checked' if previo.cerrar }}>
+      <span><strong>Ya quedó: cerrar la orden al guardar.</strong><br>
+        <span class="gris chico">Todo se guarda junto: si algo falla, no se guarda nada.</span></span>
+    </label>
+
+    <div class="botones">
+      <button class="boton"><i class="ti ti-device-floppy"></i> Guardar reparación</button>
+      <a class="boton secundario" href="{{ url_for('orden_detalle', id_orden=o.IdOrden) }}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

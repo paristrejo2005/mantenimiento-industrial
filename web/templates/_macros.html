@@ -1,0 +1,18 @@
+{# Pedacitos que se repiten en varias páginas #}
+
+{% macro estado(valor) -%}
+<span class="etiqueta {{ {'Abierta': 'rojo', 'Asignada': 'ambar', 'Cerrada': 'verde',
+                          'Cerrado': 'verde', 'En mantenimiento': 'ambar', 'Dado de baja': 'gris'}.get(valor, 'gris') }}">{{ valor }}</span>
+{%- endmacro %}
+
+{% macro prioridad(n) -%}
+<span class="etiqueta prioridad-{{ n }}">{{ PRIORIDADES.get(n, n) }}</span>
+{%- endmacro %}
+
+{% macro activo(si) -%}
+{% if si %}<span class="etiqueta verde">Activo</span>{% else %}<span class="etiqueta gris">Inactivo</span>{% endif %}
+{%- endmacro %}
+
+{% macro vacio(texto) -%}
+<div class="vacio"><i class="ti ti-inbox"></i>{{ texto }}</div>
+{%- endmacro %}

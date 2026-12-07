@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titulo %}Crear cuenta{% endblock %}
+{% block cuerpo %}
+<div class="acceso">
+  <div class="acceso-caja color-azul">
+    <div class="logo"><i class="ti ti-user-plus"></i></div>
+
+    {% if creado %}
+      <h1>¡Listo, {{ creado.Nombre }}!</h1>
+      <p class="sub">Tu cuenta quedó creada. Para entrar usa este ID:</p>
+      <p class="id-grande" id="id-nuevo">{{ creado.NombreUsuario }}</p>
+      <p class="sub chico">Anótalo. Tu contraseña es la que acabas de escribir.</p>
+      <a class="boton" href="{{ url_for('login', usuario=creado.NombreUsuario) }}"><i class="ti ti-login"></i> Ir a iniciar sesión</a>
+    {% else %}
+      <h1>Crear cuenta</h1>
+      <p class="sub">Las cuentas nuevas son de <strong>Técnico</strong>.</p>
+
+      {% include "_avisos.html" %}
+
+      <form method="post" autocomplete="off">
+        <div class="campo">
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" name="nombre" value="{{ datos.nombre }}" maxlength="100" required autofocus>
+        </div>
+        <div class="campo">
+          <label for="correo">Correo</label>
+          <input type="email" id="correo" name="correo" value="{{ datos.correo }}" maxlength="150" required
+                 placeholder="nombre@planta.mx">
+        </div>
+        <div class="campo">
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" name="password" minlength="8" maxlength="200" required>
+          <p class="ayuda">Mínimo 8 caracteres.</p>
+        </div>
+        <div class="campo">
+          <label for="password2">Repite la contraseña</label>
+          <input type="password" id="password2" name="password2" minlength="8" maxlength="200" required>
+        </div>
+        <button class="boton"><i class="ti ti-user-plus"></i> Crear mi cuenta</button>
+      </form>
+      <p class="acceso-otro">Si necesitas ser Supervisor o Administrador, pídeselo al administrador.</p>
+      <p class="acceso-otro"><a href="{{ url_for('login') }}">Ya tengo cuenta</a></p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

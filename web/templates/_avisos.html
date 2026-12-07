@@ -1,0 +1,7 @@
+{# Mensajes de "se guardó" o "no se pudo" (flash de Flask) #}
+{% for categoria, texto in get_flashed_messages(with_categories=true) %}
+<div class="aviso color-{{ {'exito': 'verde', 'error': 'rojo', 'alerta': 'ambar'}.get(categoria, 'azul') }}" role="alert">
+  <i class="ti ti-{{ {'exito': 'circle-check', 'error': 'alert-circle', 'alerta': 'alert-triangle'}.get(categoria, 'info-circle') }}"></i>
+  <div>{{ texto }}</div>
+</div>
+{% endfor %}
