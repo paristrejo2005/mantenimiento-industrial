@@ -8,7 +8,7 @@ final la orden se cierra. Toda la lógica importante está en la base de datos d
 (procedimientos almacenados, triggers, transacciones, cifrado y permisos); la página en **Flask**
 solo llama a los procedimientos.
 
-- **Página publicada:** http://TU-IP-ELASTICA (servidor en AWS EC2, ver [despliegue](docs/DESPLIEGUE_AWS.md))
+- **Página publicada:** http://77.113.4.18 (servidor en AWS EC2, ver [despliegue](docs/DESPLIEGUE_AWS.md))
 - **Alumnos:** _Paris Uriel Trejo Márquez, Ocampo Ramírez Ian_ · **Profesor:** _Miguel Ángel Aguilar Cruz_ · Diciembre 2026
 
 - **Documentación completa:** [Doc_Sistema_Mantenimiento_Industrial.pdf](docs/Doc_Sistema_Mantenimiento_Industrial.pdf)
@@ -65,6 +65,15 @@ La tabla de qué requerimiento cubre cada cosa está en [docs/PLAN_DE_PRUEBAS.md
 | Técnico | Ver sus órdenes, registrar la reparación con las piezas usadas y cerrar la orden |
 
 «Crear cuenta» siempre crea un Técnico; el rol lo decide la base, no la página.
+
+## Requisitos
+
+- SQL Server 2022 (Express o Developer) con **autenticación mixta** activada
+  (SSMS → Propiedades del servidor → Seguridad → «Modo de autenticación de SQL Server y de Windows»
+  → reiniciar el servicio).
+- ODBC Driver 18 (o 17) for SQL Server.
+- Python 3.12.
+- `python probar_conexion.py` revisa todo esto y dice qué falta.
 
 ## Cómo correrlo en tu computadora (Windows)
 
