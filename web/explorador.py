@@ -164,7 +164,11 @@ def cadena_conexion():
     propia = os.getenv("MTTO_CONN_CONSULTA")
     if propia:
         return propia
-    base = os.getenv("MTTO_CONN", "")
+    try:
+        import db                     # usa la misma cadena que ya encontró la página
+        base = db.cadena_conexion()
+    except Exception:                 # noqa: BLE001  (si no conecta, el error sale abajo al abrir)
+        base = os.getenv("MTTO_CONN", "")
     if not base:
         raise ErrorDatos("Falta la cadena de conexión MTTO_CONN en el archivo .env.", "base")
     quitar = {"UID", "PWD", "USER ID", "PASSWORD", "TRUSTED_CONNECTION"}

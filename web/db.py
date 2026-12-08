@@ -27,6 +27,52 @@ CONN_STR = os.getenv(
     "Encrypt=yes;TrustServerCertificate=yes;",
 )
 
+# Si la cadena del .env no conecta, se prueban los nombres de servidor más comunes
+# y el driver ODBC que sí esté instalado. Así no hay que editar el .env en otra computadora.
+SERVIDORES_COMUNES = ["localhost\\SQLEXPRESS", "localhost", ".\\SQLEXPRESS", "(local)"]
+DRIVERS_COMUNES = ["ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server"]
+_cadena_buena = None
+
+
+def _es_falla_de_red(error: pyodbc.Error) -> bool:
+    """True si el servidor no respondió (nombre o puerto equivocado), no si rechazó la cuenta."""
+    estado = error.args[0] if error.args else ""
+    return estado in ("08001", "HYT00", "08S01")
+
+
+def cadena_conexion() -> str:
+    """Devuelve una cadena que sí conecta. La primera vez la busca; después la recuerda."""
+    global _cadena_buena
+    if _cadena_buena:
+        return _cadena_buena
+
+    cadena = CONN_STR
+    instalados = pyodbc.drivers()
+    driver_actual = (re.search(r"DRIVER=\{([^}]*)\}", cadena, re.I) or [None, ""])[1]
+    if driver_actual not in instalados:
+        for driver in DRIVERS_COMUNES:
+            if driver in instalados:
+                cadena = re.sub(r"DRIVER=\{[^}]*\}", "DRIVER={" + driver + "}", cadena, flags=re.I)
+                break
+
+    servidor_actual = (re.search(r"SERVER=([^;]*)", cadena, re.I) or [None, ""])[1]
+    candidatos = [cadena] + [
+        re.sub(r"SERVER=[^;]*", lambda _, s=s: "SERVER=" + s, cadena, flags=re.I)
+        for s in SERVIDORES_COMUNES if s.lower() != servidor_actual.lower()
+    ]
+    ultimo_error = None
+    for candidato in candidatos:
+        try:
+            pyodbc.connect(candidato, timeout=5).close()
+            _cadena_buena = candidato
+            return candidato
+        except pyodbc.Error as e:
+            ultimo_error = e
+            if not _es_falla_de_red(e):
+                break      # el servidor sí respondió pero rechazó la cuenta: no sirve probar otro
+    raise ultimo_error
+
+
 # Los procedimientos avisan los errores con RAISERROR y un mensaje en español.
 # Según el inicio del mensaje se elige el código HTTP.
 HTTP_POR_MENSAJE = [
@@ -96,7 +142,7 @@ def ejecutar(procedimiento: str, parametros: dict | None = None, todos: bool = F
 
     # Nota: el "with" de pyodbc NO cierra la conexión, por eso se cierra en finally.
     # pyodbc reutiliza conexiones (pooling), así que abrir/cerrar por llamada es barato.
-    conexion = pyodbc.connect(CONN_STR, autocommit=True, timeout=10)
+    conexion = pyodbc.connect(cadena_conexion(), autocommit=True, timeout=10)
     try:
         cursor = conexion.cursor()
         cursor.execute(sql, list(parametros.values()))
