@@ -8,8 +8,7 @@ final la orden se cierra. Toda la lógica importante está en la base de datos d
 (procedimientos almacenados, triggers, transacciones, cifrado y permisos); la página en **Flask**
 solo llama a los procedimientos.
 
-- **Página publicada:** http://77.113.4.18 (servidor en AWS EC2, ver [despliegue](docs/DESPLIEGUE_AWS.md))
-- **Alumnos:** _Paris Uriel Trejo Márquez, Ocampo Ramírez Ian_ · **Profesor:** _Miguel Ángel Aguilar Cruz_ · Diciembre 2026
+- **Servidor de prueba:** se publicó en AWS EC2 con IP elástica (ya no está activo); ver [despliegue](docs/DESPLIEGUE_AWS.md)- **Alumnos:** _Trejo Márquez Paris Uriel , Ocampo Ramírez Ian_ · **Profesor:** _Aguilar Cruz Miguel Ángel_ · Diciembre 2026
 
 - **Documentación completa:** [Doc_Sistema_Mantenimiento_Industrial.pdf](docs/Doc_Sistema_Mantenimiento_Industrial.pdf)
 
